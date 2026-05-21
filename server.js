@@ -17,6 +17,17 @@ app.use(cors({origin: '*'})); //For FCC testing purposes only
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+const helmet = require('helmet');
+
+// Tambahkan ini agar aplikasi aman dari serangan umum
+app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'"]
+  }
+}));
+
 //Index page (static HTML)
 app.route('/')
   .get(function (req, res) {
@@ -25,6 +36,13 @@ app.route('/')
 
 //For FCC testing purposes
 fccTestingRoutes(app);
+
+const mongoose = require('mongoose');
+
+// Koneksi ke Database
+mongoose.connect(process.env.DB)
+  .then(() => console.log('Database terhubung dengan sukses!'))
+  .catch((err) => console.error('Gagal koneksi ke database:', err));
 
 //Routing for API 
 apiRoutes(app);  
